@@ -23,10 +23,9 @@
     <MajorUpgrade DowngradeErrorMessage="A newer version of Freefall is already installed." />
     <MediaTemplate EmbedCab="yes" />
 
-    <!-- Apps and features: links, and no Modify button (there is one feature). -->
+    <!-- Apps and features: links. WixUI_Minimal supplies ARPNOMODIFY. -->
     <Property Id="ARPURLINFOABOUT" Value="https://github.com/walidboulanouar/freefall" />
     <Property Id="ARPHELPLINK" Value="https://github.com/walidboulanouar/freefall/issues" />
-    <Property Id="ARPNOMODIFY" Value="1" />
 
     <StandardDirectory Id="ProgramFiles64Folder">
       <Directory Id="INSTALLFOLDER" Name="Freefall" />

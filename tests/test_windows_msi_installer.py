@@ -67,7 +67,8 @@ def test_the_installer_has_pages_and_says_where_freefall_went():
 
 def test_apps_and_features_lists_it_with_links_and_no_modify():
     props = {p.get("Id"): p.get("Value") for p in wxs().find(f"{W}Package").findall(f"{W}Property")}
-    assert props["ARPNOMODIFY"] == "1"
+    # WixUI_Minimal supplies ARPNOMODIFY=1; a second definition fails WiX linking.
+    assert "ARPNOMODIFY" not in props
     assert props["ARPURLINFOABOUT"].startswith("https://github.com/")
     assert props["ARPHELPLINK"].startswith("https://github.com/")
 
