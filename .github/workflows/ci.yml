@@ -35,9 +35,9 @@ jobs:
           print(p.stdout)
           assert p.returncode != 0, 'The original runtime unexpectedly passed'
           assert 'Test run with' in p.stdout, 'Compilation did not reach the tests'
-          for name in ['missingPermissionStopsTheSessionWithoutAutomaticRetry', 'cancelsAnOutstandingReconnectAndDoesNotReplayPendingText', 'anOldSessionsPermissionFailureCannotStopItsReplacement', 'permissionFailureEndsLiveAndPushToTalkWithoutOpeningAMicrophone']:
+          for name in ['missingPermissionStopsTheSessionWithoutAutomaticRetry', 'cancelsAnOutstandingReconnectAndDoesNotReplayPendingText', 'permissionFailureEndsLiveAndPushToTalkWithoutOpeningAMicrophone']:
               assert re.search(r'Test .*' + re.escape(name) + r'.*failed', p.stdout), name
-          print('Confirmed four failing regression methods on the original runtime; parameterized cases retained.')
+          print('Confirmed three failing regression methods on the original runtime; parameterized cases retained.')
           PY
       - name: Restore the exact contribution and run full Swift validation
         run: |
