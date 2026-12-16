@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import FreefallApp
 @testable import FreefallClient
-import FreefallCore
+@testable import FreefallCore
 
 /// Drive the real local capture-failure callback into the app. No capture,
 /// permission dialog, microphone, socket or brain process is started.
@@ -32,12 +32,14 @@ import FreefallCore
         state.scheduleReconnect = { _, _ in retries += 1 }
         state.status = connected ? .connected : .connecting
         state.pendingText = ["Do not replay this request"]
+        state.insertPending = true
         let (session, source) = session(state)
 
         denied(session, source)
 
         #expect(session.stopped && source.stopped)
         #expect(state.session == nil && state.pendingText.isEmpty)
+        #expect(!state.insertPending)
         #expect(state.status == .unreachable(state.brainNote ?? ""))
         #expect(state.brainNote?.contains("Screen Recording") == true)
         #expect(state.brainNote?.contains("quit and reopen") == true)
@@ -64,6 +66,8 @@ import FreefallCore
         var starts = 0
         state.autoStartBrain = true
         state.ensureBrain = { _, _ in starts += 1 }
+        retry?.perform()
+        #expect(starts == 0)
         state.connect()
         #expect(starts == 1 && state.status == .connecting)
         #expect(state.pendingText.isEmpty)

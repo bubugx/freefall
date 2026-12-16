@@ -9,7 +9,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: apple-silicon, os: macos-latest }
+          - { name: apple-silicon, os: macos-15 }
           - { name: intel, os: macos-15-intel }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-          ref: 985091eb9b45e10ea3f0d025520990c60361e1f2
+          ref: b7b9c9ddcc959845e3a2128027ebd118ca0d916d
           fetch-depth: 0
       - name: Toolchain and source
         run: |
@@ -26,8 +26,8 @@ jobs:
           git rev-parse HEAD
       - name: Prove the regressions against the original runtime
         run: |
-          git show 6066e577444ff92e4ec599dcc36925b476e09cd6:app/Sources/FreefallApp/AppState.swift > app/Sources/FreefallApp/AppState.swift
-          git show 6066e577444ff92e4ec599dcc36925b476e09cd6:app/Sources/FreefallClient/ClientSession.swift > app/Sources/FreefallClient/ClientSession.swift
+          git show 4367cb87f6538fa871664f6d35cdc65d4464c33f:app/Sources/FreefallApp/AppState.swift > app/Sources/FreefallApp/AppState.swift
+          git show 4367cb87f6538fa871664f6d35cdc65d4464c33f:app/Sources/FreefallClient/ClientSession.swift > app/Sources/FreefallClient/ClientSession.swift
           python3 - <<'PY'
           import pathlib, re, subprocess
           p = subprocess.run(['app/scripts/test.sh', '--filter', 'CapturePermissionTests'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
