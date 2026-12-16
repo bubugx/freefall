@@ -180,7 +180,12 @@ def test_serving_exits_with_an_active_control_connection(monkeypatch, tmp_path, 
                     serving.cancel()
                     with pytest.raises(asyncio.CancelledError):
                         await asyncio.wait_for(serving, 1)
-                    assert await asyncio.wait_for(reader.read(), 1) == b""
+                    try:
+                        assert await asyncio.wait_for(reader.read(), 1) == b""
+                    except ConnectionResetError:
+                        # Closing a socket with an unread partial request can
+                        # reset its peer on Linux; both outcomes mean closed.
+                        pass
                     assert not hub._control_tasks and not hub.sessions
                     assert not session.ring._waiters
                     if transport == "tcp":
@@ -188,7 +193,8 @@ def test_serving_exits_with_an_active_control_connection(monkeypatch, tmp_path, 
             finally:
                 if writer is not None:
                     writer.close()
-                    await writer.wait_closed()
+                    with suppress(ConnectionResetError):
+                        await writer.wait_closed()
                 serving.cancel()
                 with suppress(asyncio.CancelledError):
                     await serving
