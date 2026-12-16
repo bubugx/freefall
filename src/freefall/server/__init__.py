@@ -45,6 +45,8 @@ class Hub:
     def __init__(self, cfg):
         self.cfg = cfg
         self.sessions = set()
+        self._control_tasks = set()
+        self._closing_control = False
 
     async def websocket(self, ws):
         if ws.request.path != "/v1/session":
@@ -95,29 +97,46 @@ class Hub:
             await s.close()
 
     async def control(self, reader, writer, *, token=None):
+        task = asyncio.current_task()
+        self._control_tasks.add(task)
         try:
-            async with asyncio.timeout(5):
-                line = await reader.readline()
-            req = json.loads(line)
-            if token is not None:  # Windows loopback port: anyone local can connect
-                presented = req.pop("token", None) if isinstance(req, dict) else None
-                if not isinstance(presented, str) or not hmac.compare_digest(presented, token):
-                    raise ValueError("unauthorized")
-            if not self.sessions:
-                result = {"offline": True}
-            elif len(self.sessions) > 1:
-                raise ValueError("connect only one app for MCP control")
-            else:
-                result = {"value": await next(iter(self.sessions)).call(**req)}
-        except ValueError as exc:
-            result = {"error": str(exc)}
-        except Exception:
-            result = {"error": "control request failed"}
-        try:
+            if self._closing_control:
+                return
+            try:
+                async with asyncio.timeout(5):
+                    line = await reader.readline()
+                req = json.loads(line)
+                if token is not None:  # Windows loopback port: anyone local can connect
+                    presented = req.pop("token", None) if isinstance(req, dict) else None
+                    if not isinstance(presented, str) or not hmac.compare_digest(presented, token):
+                        raise ValueError("unauthorized")
+                if not self.sessions:
+                    result = {"offline": True}
+                elif len(self.sessions) > 1:
+                    raise ValueError("connect only one app for MCP control")
+                else:
+                    result = {"value": await next(iter(self.sessions)).call(**req)}
+            except ValueError as exc:
+                result = {"error": str(exc)}
+            except Exception:
+                result = {"error": "control request failed"}
             writer.write(json.dumps(result).encode() + b"\n")
             await writer.drain()
         finally:
             writer.close()
+            self._control_tasks.discard(task)
+
+    async def close_control(self):
+        """Cancel accepted requests before Server.wait_closed waits for their sockets.
+
+        Closing the listener alone leaves handlers waiting on a line or an app
+        response. On Python 3.12 those connections also hold up server exit.
+        """
+        self._closing_control = True
+        tasks = self._control_tasks - {asyncio.current_task()}
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
 
 
 class _WindowsControl:
@@ -130,9 +149,12 @@ class _WindowsControl:
     async def __aenter__(self):
         return self
 
+    def close(self):
+        self.server.close()
+
     async def __aexit__(self, *exc):
         self.path.unlink(missing_ok=True)
-        self.server.close()
+        self.close()
         await self.server.wait_closed()
         return False
 
@@ -189,4 +211,8 @@ async def serve(host, port, cfg):
         else:
             control = await asyncio.start_unix_server(hub.control, path)
         async with control:
-            await asyncio.Future()
+            try:
+                await asyncio.Future()
+            finally:
+                control.close()
+                await hub.close_control()
