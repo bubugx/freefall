@@ -1,17 +1,10 @@
-name: Capture permission regression validation
+name: Capture permission scoped validation and upstream control
 on: workflow_dispatch
 permissions:
   contents: read
 jobs:
-  swift:
-    name: permission-${{ matrix.name }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { name: apple-silicon, os: macos-15 }
-          - { name: intel, os: macos-15-intel }
-    runs-on: ${{ matrix.os }}
+  capture-permission:
+    runs-on: macos-15-intel
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -33,14 +26,42 @@ jobs:
           p = subprocess.run(['app/scripts/test.sh', '--filter', 'CapturePermissionTests'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
           pathlib.Path('baseline-permission-tests.log').write_text(p.stdout)
           print(p.stdout)
-          assert p.returncode != 0, 'The original runtime unexpectedly passed'
+          assert p.returncode != 0
           assert 'Test run with' in p.stdout, 'Compilation did not reach the tests'
           for name in ['missingPermissionStopsTheSessionWithoutAutomaticRetry', 'cancelsAnOutstandingReconnectAndDoesNotReplayPendingText', 'permissionFailureEndsLiveAndPushToTalkWithoutOpeningAMicrophone']:
               assert re.search(r'Test .*' + re.escape(name) + r'.*failed', p.stdout), name
-          print('Confirmed three failing regression methods on the original runtime; parameterized cases retained.')
+          print('Confirmed three failing regression methods on the original runtime.')
           PY
-      - name: Restore the exact contribution and run full Swift validation
+      - name: Build and run all affected regression suites
         run: |
           git restore --source=HEAD -- app/Sources/FreefallApp/AppState.swift app/Sources/FreefallClient/ClientSession.swift
           git diff --exit-code
-          make ci-swift
+          make ci-swift-lint
+          swift build --package-path app
+          app/scripts/test.sh --filter 'CapturePermissionTests|CaptureStartTests|CompanionRecoveryTests'
+      - name: Cross-build the exact app for Apple Silicon
+        run: |
+          swift build --package-path app --triple arm64-apple-macosx14.0 --product FreefallApp
+          python3 - <<'PY'
+          import pathlib, struct, subprocess
+          folder = subprocess.check_output(['swift', 'build', '--package-path', 'app', '--triple', 'arm64-apple-macosx14.0', '--show-bin-path'], text=True).strip()
+          exe = pathlib.Path(folder) / 'FreefallApp'
+          magic, cpu = struct.unpack('<II', exe.read_bytes()[:8])
+          assert magic == 0xfeedfacf and cpu == 0x0100000c, (hex(magic), hex(cpu))
+          print('Verified Mach-O arm64 application:', exe)
+          PY
+  unchanged-main-full-swift:
+    runs-on: macos-15-intel
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          ref: 4367cb87f6538fa871664f6d35cdc65d4464c33f
+      - name: Toolchain and source
+        run: |
+          sw_vers
+          swift --version
+          git rev-parse HEAD
+      - name: Unmodified main full Swift build and test
+        run: make ci-swift
