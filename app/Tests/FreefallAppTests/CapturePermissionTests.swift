@@ -90,7 +90,7 @@ import Testing
         state.live = true
         state.listening = true
         denied(session, source)
-        #expect(!state.live && !state.listening && (state.mic as? Microphone)?.running == false)
+        #expect(!state.live && !state.listening && (state.mic as? MicStreamer)?.running == false)
         #expect(state.session == nil && session.stopped)
     }
 
