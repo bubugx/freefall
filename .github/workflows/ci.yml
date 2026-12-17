@@ -1,45 +1,22 @@
-name: Existing PR audit on Freefall 0.3.0
+name: Unmodified Freefall 0.3.0 full Swift control
 on: workflow_dispatch
 permissions:
   contents: read
 jobs:
-  swift-control-and-regressions:
-    runs-on: macos-latest
+  unchanged-main-full-swift:
+    runs-on: macos-15-intel
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-          fetch-depth: 0
+          ref: 8fc22dd0255aebf05d1aa777dd2920ebdcdd472a
       - name: Source and toolchain
         run: |
           sw_vers
           swift --version
-          git rev-parse HEAD
-          git diff 8fc22dd0255aebf05d1aa777dd2920ebdcdd472a HEAD --stat
-      - name: Confirm the failures on unchanged 0.3.0 runtime
-        run: |
-          git restore --source=8fc22dd0255aebf05d1aa777dd2920ebdcdd472a -- app/Sources
-          python3 - <<'PY'
-          import pathlib, re, subprocess
-          cases = {
-              'ipv6': ('BrainProcessTests', ['existingIPv6BrainIsReusedWithoutReadingKeys', 'ipv4ListenerDoesNotCountAsAnIPv6Brain']),
-              'capture-permission': ('CapturePermissionTests', ['missingPermissionStopsTheSessionWithoutAutomaticRetry', 'cancelsAnOutstandingReconnectAndDoesNotReplayPendingText', 'permissionFailureEndsLiveAndPushToTalkWithoutOpeningAMicrophone']),
-          }
-          for label, (suite, names) in cases.items():
-              r = subprocess.run(['app/scripts/test.sh', '--filter', suite], text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-              pathlib.Path(label + '-main.log').write_text(r.stdout)
-              print(r.stdout, flush=True)
-              assert r.returncode != 0 and 'Test run with' in r.stdout, 'Did not reach failing runtime tests: ' + label
-              for name in names:
-                  assert re.search(r'Test .*' + re.escape(name) + r'.*failed', r.stdout), name
-          PY
-      - name: Restore candidates and run affected suites plus readiness controls
-        run: |
-          git restore --source=HEAD -- app/Sources
+          test "$(git rev-parse HEAD)" = 8fc22dd0255aebf05d1aa777dd2920ebdcdd472a
           git diff --exit-code
-          make ci-swift-lint
-          swift build --package-path app
-          app/scripts/test.sh --filter 'BrainProcessTests|CapturePermissionTests|CaptureStartTests|CompanionRecoveryTests|InputReadiness|typedRequestWithoutScreenRecording|aPreflightFalseNegative|anOldFrameIsNoProof'
-      - name: Full Swift gate on the candidate sources
+          git status --porcelain
+      - name: Unchanged main complete Swift gate
         run: make ci-swift
