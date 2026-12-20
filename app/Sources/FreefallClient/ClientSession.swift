@@ -320,6 +320,7 @@ public final class ClientSession {
 
     public func close() {
         stopped = true
+        talk.begin(keeping: false)
         connection.onEvent = nil
         connection.onOpen = nil
         connection.onClose = nil
@@ -562,6 +563,7 @@ public final class ClientSession {
     }
 
     func finishOnDevice(_ text: String, after e: ErrorEvent) {
+        guard !stopped else { return }
         guard !text.isEmpty else {
             overlay?.model.showError(CompanionNotice.error(code: e.code, message: e.message).short)
             events.error(e)

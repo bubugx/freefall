@@ -1026,10 +1026,10 @@ final class AppState: ObservableObject {
                 self.reconnectAttempt = 0
                 self.failPending(e.message)
                 self.insertFinished(ok: false, dryRun: false)
+                self.session = nil
+                s.close()
                 if self.live { self.endLive(notify: false) }
                 if self.listening { self.stopListening() }
-                s.close()
-                self.session = nil
                 self.status = .unreachable(e.message)
                 self.brainNote = e.message
                 self.notify(CompanionNotice.error(code: "capture_start", message: e.message), state: .error)
