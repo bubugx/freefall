@@ -135,19 +135,21 @@ import Testing
         secret.values[kAXValueAttribute] = "must never be read" as CFString
         secure.children = [secret]
         let t = Tree()
-        #expect(t.collect([secure]).isEmpty)
-        #expect(t.reads.count == 1 && t.reads[0].1 == [kAXRoleAttribute, kAXSubroleAttribute])
+        let result = t.collect([secure]).map(\.1)
+        #expect(result.count == 1 && result.first?.role == "AXSecureTextField")
+        #expect(result.first?.title == nil && result.first?.value == nil)
+        #expect(t.reads.map { $0.1 } == [[kAXRoleAttribute, kAXSubroleAttribute], [kAXPositionAttribute, kAXSizeAttribute]])
         #expect(t.childReads.isEmpty)
         #expect(AXSearch.dialogText(roots: [secure], title: "Dialog", read: t.read, children: t.children) == "Dialog")
-        #expect(t.reads.count == 2 && t.childReads.isEmpty)
+        #expect(t.reads.count == 3 && t.childReads.isEmpty)
     }
 
     @Test func missingRoleDoesNotShiftASecureSubroleIntoAnotherSlot() {
         let secure = Node("password", role: "", subrole: "AXSecureTextField")
         secure.values[kAXRoleAttribute] = nil
         let t = Tree()
-        #expect(t.collect([secure]).isEmpty)
-        #expect(t.reads.count == 1 && t.childReads.isEmpty)
+        #expect(t.collect([secure]).map { $0.1.role } == ["AXSecureTextField"])
+        #expect(t.reads.count == 2 && t.childReads.isEmpty)
     }
 
     @Test func traversalOrderNodeLimitAndResultLimitArePreserved() {

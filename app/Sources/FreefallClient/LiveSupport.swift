@@ -32,9 +32,18 @@ public enum AXSearch {
     }
 
     /// Password fields (NSSecureTextField reports role AXTextField with
-    /// subrole AXSecureTextField) are never listed, so their values never leave.
+    /// subrole AXSecureTextField) are listed by role and frame only, so their
+    /// names and values never leave.
     public static func isSecure(role: String, subrole: String) -> Bool {
         ElementContext.isSecure(role: role, subrole: subrole)
+    }
+
+    /// The role the brain sees. A search field is a text field with subrole
+    /// AXSearchField and is reported as AXSearchField: the safety gate lets
+    /// Return there search without asking, and never trusts a field's label
+    /// for that ("Email address" is a form field).
+    public static func reportedRole(role: String, subrole: String) -> String {
+        role == "AXTextField" && subrole == "AXSearchField" ? "AXSearchField" : role
     }
 
     public static func elements(of a: NSRunningApplication?, mapping: Mapping?, limit: Int = 300, maxNodes: Int = 4000) -> (String?, [AXElementInfo]) {
@@ -70,19 +79,29 @@ public enum AXSearch {
         var seen = 0
         while let (n, ancestor, dialog, inherited, isRoot) = stack.popLast(), seen < maxNodes, out.count < limit {
             seen += 1
+            // An open container is walked once, from its own entry: not again
+            // from its window, nor from a dialog window it sits in (a popover
+            // or sheet inside a dialog).
             if !isRoot, transient.contains(where: { isSame($0.node, n) }) { continue }
             let identity = read(n, [kAXRoleAttribute, kAXSubroleAttribute])
             let role = identity.string(kAXRoleAttribute) ?? "", subrole = identity.string(kAXSubroleAttribute) ?? ""
-            if isSecure(role: role, subrole: subrole) { continue }  // and nothing under it
+            if isSecure(role: role, subrole: subrole) {
+                // Listed by role and frame only (never a name or value), so
+                // the brain's gate can tell a click or typing lands in a
+                // password field; nothing under it is walked.
+                let geometry = read(n, [kAXPositionAttribute, kAXSizeAttribute])
+                if let f = geometry.frame, f.width > 1, f.height > 1, let r = shotRect(f, m) {
+                    out.append((n, AXElementInfo(role: "AXSecureTextField", x: r.x, y: r.y, w: r.w, h: r.h)))
+                }
+                continue
+            }
             let layer = ElementContext.layer(role: role, subrole: subrole) ?? inherited
             let names = roles.contains(role) ? [kAXTitleAttribute, kAXDescriptionAttribute, kAXPositionAttribute, kAXSizeAttribute]
                                             : [kAXTitleAttribute, kAXDescriptionAttribute]
             let display = read(n, names)
             let title = display.string(kAXTitleAttribute) ?? "", label = display.string(kAXDescriptionAttribute) ?? ""
             if roles.contains(role), let f = display.frame, f.width > 1, f.height > 1,
-               let p0 = m.toShot(f.minX, f.minY), let p1 = m.toShot(min(f.maxX, m.display.x + m.display.widthPt - 0.5),
-                                                                     min(f.maxY, m.display.y + m.display.heightPt - 0.5))
-            {
+               let r = shotRect(f, m) {
                 let detail = read(n, [kAXIdentifierAttribute, "AXPlaceholderValue", kAXHelpAttribute, kAXValueAttribute])
                 let id = detail.string(kAXIdentifierAttribute) ?? ""
                 let placeholder = detail.string("AXPlaceholderValue") ?? ""
@@ -91,9 +110,9 @@ public enum AXSearch {
                 let named = !(title.isEmpty && label.isEmpty && id.isEmpty && placeholder.isEmpty && value.isEmpty)
                 if named || ElementContext.listsUnnamed(pressable: AXNode.pressRoles.contains(role), help: help, ancestor: ancestor) {
                     let unnamed = title.isEmpty && label.isEmpty && placeholder.isEmpty && help.isEmpty && id.isEmpty
-                    out.append((n, AXElementInfo(role: role, title: title.nilIfEmpty, label: label.nilIfEmpty, placeholder: placeholder.nilIfEmpty,
+                    out.append((n, AXElementInfo(role: reportedRole(role: role, subrole: subrole), title: title.nilIfEmpty, label: label.nilIfEmpty, placeholder: placeholder.nilIfEmpty,
                                                  id: id.nilIfEmpty, value: value.nilIfEmpty,
-                                                 x: p0.x, y: p0.y, w: max(1, p1.x - p0.x), h: max(1, p1.y - p0.y),
+                                                 x: r.x, y: r.y, w: r.w, h: r.h,
                                                  help: help.nilIfEmpty, ancestor: unnamed ? ancestor.nilIfEmpty : nil,
                                                  dialog: dialog.nilIfEmpty, layer: layer)))
                 }
@@ -108,6 +127,15 @@ public enum AXSearch {
             }
         }
         return out
+    }
+
+    /// An AX frame (global points) in screenshot pixels, clipped to the
+    /// display; nil when its top-left is off the frame.
+    static func shotRect(_ f: CGRect, _ m: Mapping) -> (x: Int, y: Int, w: Int, h: Int)? {
+        guard let p0 = m.toShot(f.minX, f.minY),
+              let p1 = m.toShot(min(f.maxX, m.display.x + m.display.widthPt - 0.5), min(f.maxY, m.display.y + m.display.heightPt - 0.5))
+        else { return nil }
+        return (p0.x, p0.y, max(1, p1.x - p0.x), max(1, p1.y - p0.y))
     }
 
     /// The app's open menus, popovers, sheets and dialogs, found cheaply
@@ -180,7 +208,7 @@ public enum AXSearch {
         let root = AXNode.application(pid: a.processIdentifier)
         AXUIElementSetMessagingTimeout(root.element, 0.1)
         guard let f = root.focused else { return nil }
-        let role = isSecure(role: f.role, subrole: f.subrole) ? "AXSecureTextField" : f.role
+        let role = isSecure(role: f.role, subrole: f.subrole) ? "AXSecureTextField" : reportedRole(role: f.role, subrole: f.subrole)
         var title = ElementContext.name(title: f.title, label: f.label, placeholder: f.string("AXPlaceholderValue") ?? "",
                                         help: f.string(kAXHelpAttribute) ?? "")
         var context = ""
@@ -217,7 +245,9 @@ public final class VoicePlayer {
     let engine = AVAudioEngine()
     let node = AVAudioPlayerNode()
     let format = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: 24_000, channels: 1, interleaved: false)!
-    var started = false
+    /// Setup, scheduling and flushing never overlap: a node is attached before
+    /// it is connected, and scheduling on it in between crashes.
+    private let lock = NSLock()
     public var onLevel: ((Double) -> Void)?
 
     public init() {}
@@ -231,27 +261,33 @@ public final class VoicePlayer {
         let dst = buf.floatChannelData![0]
         for i in 0..<n { dst[i] = Float(Int16(littleEndian: samples[i])) / 32768 }
         onLevel?(AudioLevel.level(samples))
-        if !started {
+        lock.lock()
+        defer { lock.unlock() }
+        if node.engine == nil {
             engine.attach(node)
             engine.connect(node, to: engine.mainMixerNode, format: format)
+        }
+        // Core Audio can stop the engine after a hardware format change
+        // while leaving its nodes attached and connected.
+        if !engine.isRunning {
+            node.stop()
             do { try engine.start() } catch { return }
-            node.play()
-            started = true
         }
         node.scheduleBuffer(buf)
+        if !node.isPlaying { node.play() }
     }
 
     /// Barge-in: drop whatever is still queued.
     public func flush() {
-        guard started else { return }
-        node.stop()
-        node.play()
+        lock.lock()
+        defer { lock.unlock() }
+        if node.engine != nil { node.stop() }
     }
 
     public func stop() {
-        guard started else { return }
-        node.stop()
+        lock.lock()
+        defer { lock.unlock() }
+        if node.engine != nil { node.stop() }
         engine.stop()
-        started = false
     }
 }
