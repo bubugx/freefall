@@ -1,0 +1,18 @@
+{
+  "UpstreamClient": {
+    "reference": "a85dec96",
+    "sourceSha256": {
+      "app/Sources/FreefallClient/AX.swift": "2b334c4d85eff3a5d235cafcaf83743f44bad0d8543ae7c45cf6ab2f92b0a1a1",
+      "app/Sources/FreefallClient/LiveSupport.swift": "15df696299dd14440ac519b80c51649cde95aec8cf69b6a48a9111de16602058",
+      "app/Sources/FreefallClient/Elements.swift": "cf6a36be092f4f1fd5023d946b90b1876d68a1487b6d34c20a175d2d38bcf18c"
+    }
+  },
+  "OptimizedClient": {
+    "reference": "working tree",
+    "sourceSha256": {
+      "app/Sources/FreefallClient/AX.swift": "d9faddc698836b4956a492e46eb63a24e8236d9e42370158efbf3bd1a9cb5af5",
+      "app/Sources/FreefallClient/LiveSupport.swift": "ae64344fdcb469843bb477ddc0082ca048db70eae384020d13c693e5ed558928",
+      "app/Sources/FreefallClient/Elements.swift": "78c720cc1861e93f7a96ae025b6b5a9b4c44ba5be103fe57df904742d384a58a"
+    }
+  }
+}

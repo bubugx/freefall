@@ -1,0 +1,50 @@
+◇ Test run started.
+◇ Suite AXReadTests started.
+◇ Suite AXFrameTests started.
+◇ Test listedValuesAndHelpKeepTheirExistingBounds() started.
+◇ Test offscreenElementsDoNotReadValuesAndTextFieldsDoNotReadChildren() started.
+◇ Test missingRoleDoesNotShiftASecureSubroleIntoAnotherSlot() started.
+◇ Test partialErrorsKeepTheirSlotsAndDoNotRetry() started.
+◇ Test emptyAndSingleAttributeReadsNeverStartABatch() started.
+◇ Test missingAndInvalidSnapshotGeometryFailsClosed() started.
+◇ Test failedBatchPreservesConversionsAndEnabledDefault() started.
+◇ Test transientPriorityDeduplicationAndInheritedContextArePreserved() started.
+◇ Test secureRolesAndSubrolesPruneBothWalks(_:) started.
+◇ Test traversalOrderNodeLimitAndResultLimitArePreserved() started.
+◇ Test fractionalNegativeOriginsAndZeroSizesArePreserved() started.
+◇ Test unsupportedBatchUsesTheOriginalReadOrder() started.
+◇ Test missingFallbackPositionDoesNotReadSize() started.
+◇ Test missingFallbackSizeReturnsNoFrame() started.
+◇ Test batchesOnlyGeometryAndDoesNotFallBackOnSuccess() started.
+◇ Test dialogContextAndUnnamedAncestorReachTheWire() started.
+◇ Test snapshotsBatchFreshIdentityGeometryAndStateWithoutValues() started.
+◇ Test errorNullAndWrongTypeSlotsAreNotRetriedOrCompacted() started.
+◇ Test malformedBatchFallsBackWithoutIndexingIt(_:) started.
+◇ Test malformedBatchesKeepTheSingleReadFallback(_:) started.
+◇ Test wrongAXValueKindsReturnNoFrameOnEitherPath() started.
+◇ Test rereadsGeometryOnEveryCall() started.
+✔ Test emptyAndSingleAttributeReadsNeverStartABatch() passed after 0.001 seconds.
+✔ Test failedBatchPreservesConversionsAndEnabledDefault() passed after 0.001 seconds.
+✔ Test partialErrorsKeepTheirSlotsAndDoNotRetry() passed after 0.001 seconds.
+✔ Test missingAndInvalidSnapshotGeometryFailsClosed() passed after 0.001 seconds.
+✔ Test fractionalNegativeOriginsAndZeroSizesArePreserved() passed after 0.001 seconds.
+✔ Test missingFallbackSizeReturnsNoFrame() passed after 0.001 seconds.
+✔ Test missingFallbackPositionDoesNotReadSize() passed after 0.001 seconds.
+✔ Test batchesOnlyGeometryAndDoesNotFallBackOnSuccess() passed after 0.001 seconds.
+✔ Test listedValuesAndHelpKeepTheirExistingBounds() passed after 0.001 seconds.
+✔ Test missingRoleDoesNotShiftASecureSubroleIntoAnotherSlot() passed after 0.001 seconds.
+✔ Test offscreenElementsDoNotReadValuesAndTextFieldsDoNotReadChildren() passed after 0.001 seconds.
+✔ Test secureRolesAndSubrolesPruneBothWalks(_:) passed after 0.001 seconds.
+✔ Test errorNullAndWrongTypeSlotsAreNotRetriedOrCompacted() passed after 0.001 seconds.
+✔ Test snapshotsBatchFreshIdentityGeometryAndStateWithoutValues() passed after 0.001 seconds.
+✔ Test unsupportedBatchUsesTheOriginalReadOrder() passed after 0.001 seconds.
+✔ Test traversalOrderNodeLimitAndResultLimitArePreserved() passed after 0.001 seconds.
+✔ Test wrongAXValueKindsReturnNoFrameOnEitherPath() passed after 0.001 seconds.
+✔ Test rereadsGeometryOnEveryCall() passed after 0.001 seconds.
+✔ Test dialogContextAndUnnamedAncestorReachTheWire() passed after 0.001 seconds.
+✔ Test transientPriorityDeduplicationAndInheritedContextArePreserved() passed after 0.001 seconds.
+✔ Test malformedBatchFallsBackWithoutIndexingIt(_:) passed after 0.001 seconds.
+✔ Suite AXFrameTests passed after 0.002 seconds.
+✔ Test malformedBatchesKeepTheSingleReadFallback(_:) passed after 0.001 seconds.
+✔ Suite AXReadTests passed after 0.002 seconds.
+✔ Test run with 22 tests passed after 0.002 seconds.
