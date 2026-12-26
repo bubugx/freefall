@@ -1142,8 +1142,7 @@ final class AppState: ObservableObject {
                 self.reconnectAttempt = 0
                 self.failPending(e.message)
                 self.insertFinished(ok: false, dryRun: false)
-                self.session = nil
-                s.close()
+                self.closeSession()
                 if self.live { self.endLive(notify: false) }
                 if self.listening { self.stopListening() }
                 self.status = .unreachable(e.message)

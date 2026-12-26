@@ -1,4 +1,5 @@
 import Foundation
+import ScreenCaptureKit
 import Testing
 @testable import FreefallApp
 @testable import FreefallClient
@@ -68,8 +69,8 @@ private actor PendingCapturePermissionRecognizer: OnDeviceRecognizer {
     }
 
     func denied(_ session: ClientSession, _ source: ScreenCapturer) {
-        session.captureStartFailed(source, error: NSError(domain: "com.apple.ScreenCaptureKit.SCStreamErrorDomain", code: -3801),
-                                   permitted: false)
+        let error = NSError(domain: SCStreamError.errorDomain, code: SCStreamError.Code.userDeclined.rawValue)
+        session.captureStartFailed(source, error: error, permitted: false)
     }
 
     @Test(arguments: [false, true])
@@ -118,6 +119,21 @@ private actor PendingCapturePermissionRecognizer: OnDeviceRecognizer {
         state.connect()
         #expect(starts == 1 && state.status == .connecting)
         #expect(state.pendingText.isEmpty)
+    }
+
+    @Test func permissionFailureStopsActiveAndQueuedTasks() {
+        let state = onboardingState()
+        let (session, source) = session(state)
+        state.status = .connected
+        state.brainSession = "capture-session"
+        state.tasks = ["active", "queued", "done"].map { status in
+            TaskRecord(id: status, title: status, state: status, started: Date(), mode: "dryRun")
+        }
+
+        denied(session, source)
+
+        #expect(state.session == nil && state.brainSession == nil)
+        #expect(state.tasks.map(\.state) == ["stopped", "stopped", "done"])
     }
 
     @Test func anOldSessionsPermissionFailureCannotStopItsReplacement() {
@@ -235,7 +251,8 @@ private actor PendingCapturePermissionRecognizer: OnDeviceRecognizer {
         #expect(!sent.contains { $0.type == EventType.inputAudioEnd || $0.type == EventType.inputTextAppend })
     }
 
-    @Test func privateWindowRefusalKeepsTheSessionForItsExistingRetry() {
+    @Test(arguments: [true, false])
+    func privateWindowRefusalKeepsTheSessionForItsExistingRetry(permitted: Bool) {
         let state = onboardingState()
         var config = SessionConfig()
         config.captureMode = .app
@@ -248,7 +265,7 @@ private actor PendingCapturePermissionRecognizer: OnDeviceRecognizer {
         state.wire(session)
         state.status = .connected
 
-        session.captureStartFailed(source, error: NSError(domain: "Freefall", code: 2), permitted: true)
+        session.captureStartFailed(source, error: NSError(domain: "Freefall", code: 2), permitted: permitted)
 
         #expect(state.session === session && !session.stopped && !source.stopped)
         #expect(state.status == .connected && !session.capturing)
