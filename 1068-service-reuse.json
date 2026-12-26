@@ -1,0 +1,38 @@
+{
+  "freefall:127.0.0.1": {
+    "baseline": {
+      "keyReads": 0,
+      "outcome": "alreadyRunning",
+      "ownsProcess": false
+    },
+    "fixed": {
+      "keyReads": 0,
+      "outcome": "alreadyRunning",
+      "ownsProcess": false
+    }
+  },
+  "freefall:::1": {
+    "baseline": {
+      "keyReads": 1,
+      "outcome": "failed",
+      "ownsProcess": false
+    },
+    "fixed": {
+      "keyReads": 0,
+      "outcome": "alreadyRunning",
+      "ownsProcess": false
+    }
+  },
+  "plain:::1": {
+    "baseline": {
+      "keyReads": 1,
+      "outcome": "failed",
+      "ownsProcess": false
+    },
+    "fixed": {
+      "keyReads": 1,
+      "outcome": "failed",
+      "ownsProcess": false
+    }
+  }
+}

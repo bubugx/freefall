@@ -1,0 +1,249 @@
+{
+  "listeners": 20,
+  "probes_per_revision": 40,
+  "rows": [
+    {
+      "trial": 0,
+      "listener": "127.0.0.1",
+      "main": {
+        "127.0.0.1": true,
+        "::1": true
+      },
+      "fixed": {
+        "127.0.0.1": true,
+        "::1": false
+      }
+    },
+    {
+      "trial": 0,
+      "listener": "::1",
+      "main": {
+        "127.0.0.1": false,
+        "::1": false
+      },
+      "fixed": {
+        "127.0.0.1": false,
+        "::1": true
+      }
+    },
+    {
+      "trial": 1,
+      "listener": "127.0.0.1",
+      "main": {
+        "127.0.0.1": true,
+        "::1": true
+      },
+      "fixed": {
+        "127.0.0.1": true,
+        "::1": false
+      }
+    },
+    {
+      "trial": 1,
+      "listener": "::1",
+      "main": {
+        "127.0.0.1": false,
+        "::1": false
+      },
+      "fixed": {
+        "127.0.0.1": false,
+        "::1": true
+      }
+    },
+    {
+      "trial": 2,
+      "listener": "127.0.0.1",
+      "main": {
+        "127.0.0.1": true,
+        "::1": true
+      },
+      "fixed": {
+        "127.0.0.1": true,
+        "::1": false
+      }
+    },
+    {
+      "trial": 2,
+      "listener": "::1",
+      "main": {
+        "127.0.0.1": false,
+        "::1": false
+      },
+      "fixed": {
+        "127.0.0.1": false,
+        "::1": true
+      }
+    },
+    {
+      "trial": 3,
+      "listener": "127.0.0.1",
+      "main": {
+        "127.0.0.1": true,
+        "::1": true
+      },
+      "fixed": {
+        "127.0.0.1": true,
+        "::1": false
+      }
+    },
+    {
+      "trial": 3,
+      "listener": "::1",
+      "main": {
+        "127.0.0.1": false,
+        "::1": false
+      },
+      "fixed": {
+        "127.0.0.1": false,
+        "::1": true
+      }
+    },
+    {
+      "trial": 4,
+      "listener": "127.0.0.1",
+      "main": {
+        "127.0.0.1": true,
+        "::1": true
+      },
+      "fixed": {
+        "127.0.0.1": true,
+        "::1": false
+      }
+    },
+    {
+      "trial": 4,
+      "listener": "::1",
+      "main": {
+        "127.0.0.1": false,
+        "::1": false
+      },
+      "fixed": {
+        "127.0.0.1": false,
+        "::1": true
+      }
+    },
+    {
+      "trial": 5,
+      "listener": "127.0.0.1",
+      "main": {
+        "127.0.0.1": true,
+        "::1": true
+      },
+      "fixed": {
+        "127.0.0.1": true,
+        "::1": false
+      }
+    },
+    {
+      "trial": 5,
+      "listener": "::1",
+      "main": {
+        "127.0.0.1": false,
+        "::1": false
+      },
+      "fixed": {
+        "127.0.0.1": false,
+        "::1": true
+      }
+    },
+    {
+      "trial": 6,
+      "listener": "127.0.0.1",
+      "main": {
+        "127.0.0.1": true,
+        "::1": true
+      },
+      "fixed": {
+        "127.0.0.1": true,
+        "::1": false
+      }
+    },
+    {
+      "trial": 6,
+      "listener": "::1",
+      "main": {
+        "127.0.0.1": false,
+        "::1": false
+      },
+      "fixed": {
+        "127.0.0.1": false,
+        "::1": true
+      }
+    },
+    {
+      "trial": 7,
+      "listener": "127.0.0.1",
+      "main": {
+        "127.0.0.1": true,
+        "::1": true
+      },
+      "fixed": {
+        "127.0.0.1": true,
+        "::1": false
+      }
+    },
+    {
+      "trial": 7,
+      "listener": "::1",
+      "main": {
+        "127.0.0.1": false,
+        "::1": false
+      },
+      "fixed": {
+        "127.0.0.1": false,
+        "::1": true
+      }
+    },
+    {
+      "trial": 8,
+      "listener": "127.0.0.1",
+      "main": {
+        "127.0.0.1": true,
+        "::1": true
+      },
+      "fixed": {
+        "127.0.0.1": true,
+        "::1": false
+      }
+    },
+    {
+      "trial": 8,
+      "listener": "::1",
+      "main": {
+        "127.0.0.1": false,
+        "::1": false
+      },
+      "fixed": {
+        "127.0.0.1": false,
+        "::1": true
+      }
+    },
+    {
+      "trial": 9,
+      "listener": "127.0.0.1",
+      "main": {
+        "127.0.0.1": true,
+        "::1": true
+      },
+      "fixed": {
+        "127.0.0.1": true,
+        "::1": false
+      }
+    },
+    {
+      "trial": 9,
+      "listener": "::1",
+      "main": {
+        "127.0.0.1": false,
+        "::1": false
+      },
+      "fixed": {
+        "127.0.0.1": false,
+        "::1": true
+      }
+    }
+  ],
+  "baseline_ipv6_misses": 10,
+  "baseline_ipv4_false_positives": 10,
+  "fixed_all_correct": true
+}

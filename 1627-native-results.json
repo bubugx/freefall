@@ -1,0 +1,42 @@
+{
+  "baseline-stale": {
+    "counts": {
+      "Other action": 1,
+      "Search": 0
+    },
+    "result": [
+      "click 105 105 (ok)",
+      "point \"Click the Search button\" (pointer done, 2 steps, step median 1738 ms, max 1738 ms, inference median 0 ms, setup 37 ms, first press 2205 ms)"
+    ]
+  },
+  "fixed-stale": {
+    "counts": {
+      "Other action": 0,
+      "Search": 0
+    },
+    "result": [
+      "click 105 105 (error: stale_target)",
+      "point \"Click the Search button\" (pointer stopped (command not run: click 105 105), 1 steps, step median 1727 ms, max 1727 ms, inference median 0 ms, setup 24 ms)"
+    ]
+  },
+  "baseline-healthy": {
+    "counts": {
+      "Other action": 0,
+      "Search": 1
+    },
+    "result": [
+      "click 105 105 (ok)",
+      "point \"Click the Search button\" (pointer done, 2 steps, step median 1 ms, max 1 ms, inference median 0 ms, setup 44 ms, first press 207 ms)"
+    ]
+  },
+  "fixed-healthy": {
+    "counts": {
+      "Other action": 0,
+      "Search": 1
+    },
+    "result": [
+      "click 105 105 (ok)",
+      "point \"Click the Search button\" (pointer done, 2 steps, step median 3 ms, max 3 ms, inference median 0 ms, setup 58 ms, first press 242 ms)"
+    ]
+  }
+}
